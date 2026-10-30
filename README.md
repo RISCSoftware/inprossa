@@ -53,7 +53,7 @@ Directory tree overview:
 ├───wp3                          DSL development and integration
 │   ├───deliverables             OptDSL release and deliverable reports
 │   └───examples                 DSL models and logical problem specifications
-├───wp4                          Solver implementation and solution transformation
+├───wp4                          Solver implementation (see wp3) and solution transformation (see wp3 and wp5)
 ├───wp5                          Subsymbolic and hybrid solver techniques
 │   ├───mcts                     AlphaZero / Gumbel MuZero self-play training (JAX + Flax)
 │   └───source
