@@ -104,7 +104,7 @@ optdsl> /tune 3           # synthesize and validate better operators
 | `problem_instances\jssp\jssp_2x2.dsl` | `jssp` | tiny; exact 6 |
 | `problem_instances\jssp\jssp_5x4.dsl` | `jssp` | exact 22 |
 | `problem_instances\jssp\jssp_10x5.dsl` | `jssp` | exact 38 |
-| `problem_instances\woodcutting\wc_test_mini.dsl` | `woodcutting` | pipeline model; the exact backend fails on it, use `/lns` |
+| `problem_instances\woodcutting\wc_test_mini.dsl` | `woodcutting` | pipeline model |
 
 The class is detected automatically, which selects the problem-specific
 initializer and neighborhood. Where the generic LNS start cannot reach
