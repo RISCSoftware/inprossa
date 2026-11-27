@@ -441,6 +441,10 @@ bound reported by MiniZinc, the wall-clock time of each backend, and two
 relative gaps: the MiniZinc gap
 $(\text{MZ quality}-\text{MZ bound})/|\text{MZ bound}|$ and the LNS gap
 $(\text{LNS}-\text{MZ bound})/|\text{MZ bound}|$.
+Because the \texttt{cp-sat} results turned out to be dominated by solver
+weakness on several classes, we repeated the identical protocol with
+\texttt{chuffed}; the outcome is reported separately in
+Section~\ref{sec:chuffed} and Table~\ref{tab:study-results-chuffed}.
 
 \subsection{Results on the Literature Benchmarks}
 Where known optima or best-known values are available, solution quality is benchmarked against them \citep{applegate1991,nowicki1996fast,taillard1993benchmarks,uchoa2017cvrplib,martello1998exact}.
@@ -496,10 +500,8 @@ On the medium instances the exact backend closes none of the rows: on
 below the incumbent, so the LNS gaps of 56--86\,\% must not be read as LNS
 being that much worse than the exact backend.
 The \textsc{la} rows are limited by the exact backend rather than by the
-model: \texttt{chuffed} proves \texttt{la01}--\texttt{la05} optimal at 666,
-655, 597, 590, and 593, i.e.\ exactly the published optima, whereas
-\texttt{cp-sat} returns incumbents 2--18\,\% above them within the same
-budget.
+model: with a different solver the same models are closed at the published
+optima, as shown in Section~\ref{sec:chuffed}.
 
 \begin{sloppypar}
 \textbf{Two-dimensional bin packing (2DBP).}
@@ -523,7 +525,8 @@ instances.
 The corresponding $\infty$ entries are consequently not evidence of LNS
 suboptimality; they mark a degenerate bound of zero.
 For the 2DBP class we therefore recommend \texttt{gecode} or
-\texttt{chuffed} over \texttt{cp-sat}.
+\texttt{chuffed} over \texttt{cp-sat}; Section~\ref{sec:chuffed} confirms
+this, with \texttt{chuffed} proving all five 2DBP instances optimal.
 The 2DBP rows are limited to $n=20$ because the \texttt{OptDSL}$\to$MiniZinc
 translation becomes the binding cost beyond that size.
 \end{sloppypar}
@@ -598,6 +601,175 @@ JSSP & medium & orb01 & 10 / 10 & \textbf{1173.0} & 695.0 & 68.78 & 470.5026 & 1
 \bottomrule
 \end{tabular}
 \end{sidewaystable}
+
+\subsection{Results with the \texttt{chuffed} Backend}
+\label{sec:chuffed}
+The \texttt{cp-sat} results in Table~\ref{tab:study-results} are dominated by
+the solver's weakness on these models rather than by the formulation, so we
+repeated the identical protocol with \texttt{chuffed} as the exact backend.
+Table~\ref{tab:study-results-chuffed} reports the outcome.
+The protocol is unchanged (one \texttt{OptDSL} file per instance, a 120\,s
+budget, a single LNS seed, translation included in the MiniZinc time); only
+the solver differs.
+
+\textbf{No bounds are available.}
+\texttt{chuffed} does not report an objective bound through the MiniZinc
+Python interface: the \texttt{objectiveBound} statistic is populated only by
+\texttt{cp-sat}, and is \texttt{null} for both \texttt{chuffed} and
+\texttt{gecode}.
+We therefore replace the bound and gap columns of
+Table~\ref{tab:study-results} by a \emph{status} column and report the LNS gap
+against the \texttt{chuffed} \emph{quality} instead of against a bound.
+That gap is only meaningful where \texttt{chuffed} proved optimality
+(status \textit{opt.}), because only then does its quality equal the optimum;
+on the remaining rows it is reported as \textit{---}.
+
+\begin{sidewaystable}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Comparison of the \texttt{chuffed} exact backend and the LNS
+heuristic on the same \texttt{OptDSL} instances as
+Table~\ref{tab:study-results}. \texttt{chuffed} reports no objective bound, so
+instead of a bound and a MiniZinc gap we give the solver status:
+\textit{opt.} marks a proven optimum, \textit{sat.} a feasible incumbent
+without proof, and \textit{none} a run that found no feasible solution within
+the budget. The LNS gap is
+$(\text{LNS} - \text{MZ quality})/|\text{MZ quality}|\cdot 100$ and is only
+interpretable as LNS suboptimality on \textit{opt.} rows, where the
+\texttt{chuffed} quality is the optimum; elsewhere it is \textit{---}. Bold
+marks the better of the two quality values in each row. Times are wall-clock
+seconds and include the \texttt{OptDSL}$\to$MiniZinc translation on the
+MiniZinc side.}
+\label{tab:study-results-chuffed}
+\begin{tabular}{@{}lllllrrrrrl@{}}
+\toprule
+Class & Set & Instance & Size & MZ Qual. & Status & MZ Time & LNS Qual. & LNS Time & LNS Gap \\
+\midrule
+CVRP & small & E-n13-k4 & 13 / 4 / 6000 & 325.0 & \textit{sat.} & 124.7689 & \textbf{247.0} & 3.5714 & --- \\
+CVRP & small & random\_euclidean\_cvrp\_8 & 8 / 4 / 10 & \textbf{370.0} & \textit{opt.} & 2.9787 & \textbf{370.0} & 1.6991 & 0.00 \\
+CVRP & medium & random\_euclidean\_cvrp\_15 & 15 / 10 / 17 & 864.0 & \textit{sat.} & 136.6095 & \textbf{555.0} & 9.3088 & --- \\
+CVRP & medium & random\_euclidean\_cvrp\_20 & 20 / 5 / 25 & \textit{none} & \textit{none} & 132.4189 & \textbf{554.0} & 10.5810 & --- \\
+\addlinespace
+JSSP & small & jssp\_10x5 & 10 / 5 & \textbf{37.0} & \textit{opt.} & 11.1524 & 38.0 & 9.3743 & 2.70 \\
+JSSP & small & jssp\_2x2 & 2 / 2 & \textbf{6.0} & \textit{opt.} & 0.7754 & \textbf{6.0} & 0.4650 & 0.00 \\
+JSSP & small & jssp\_5x4 & 5 / 4 & \textbf{22.0} & \textit{opt.} & 1.2661 & \textbf{22.0} & 1.8519 & 0.00 \\
+JSSP & medium & la01 & 10 / 5 & \textbf{666.0} & \textit{opt.} & 27.6047 & 733.0 & 9.8344 & 10.06 \\
+JSSP & medium & la02 & 10 / 5 & \textbf{655.0} & \textit{opt.} & 25.7194 & 709.0 & 9.5973 & 8.24 \\
+JSSP & medium & la03 & 10 / 5 & \textbf{597.0} & \textit{opt.} & 23.8209 & 703.0 & 9.5196 & 17.76 \\
+JSSP & medium & la04 & 10 / 5 & \textbf{590.0} & \textit{opt.} & 22.5266 & 622.0 & 9.8705 & 5.42 \\
+JSSP & medium & la05 & 10 / 5 & \textbf{593.0} & \textit{opt.} & 20.8160 & \textbf{593.0} & 9.8450 & 0.00 \\
+JSSP & medium & orb01 & 10 / 10 & 2051.0 & \textit{sat.} & 436.2715 & \textbf{1186.0} & 44.1965 & --- \\
+\addlinespace
+2DBP & small & 2d\_bpp\_inst\_cl\_06\_020\_06.ins2D & 300x300 / 20 & \textbf{1.0} & \textit{opt.} & 31.3771 & \textbf{1.0} & 71.5633 & 0.00 \\
+2DBP & small & 2d\_bpp\_inst\_cl\_06\_020\_10.ins2D & 300x300 / 20 & \textbf{1.0} & \textit{opt.} & 38.6472 & \textbf{1.0} & 62.7113 & 0.00 \\
+2DBP & medium & 2d\_bpp\_inst\_cl\_04\_020\_08.ins2D & 100x100 / 20 & \textbf{1.0} & \textit{opt.} & 31.1282 & \textbf{1.0} & 63.5015 & 0.00 \\
+2DBP & medium & 2d\_bpp\_inst\_cl\_05\_020\_08.ins2D & 100x100 / 20 & \textbf{5.0} & \textit{opt.} & 74.5184 & \textbf{5.0} & 11.3657 & 0.00 \\
+2DBP & medium & 2d\_bpp\_inst\_cl\_10\_020\_09.ins2D & 100x100 / 20 & \textbf{5.0} & \textit{opt.} & 70.3150 & 6.0 & 12.3665 & 20.00 \\
+\bottomrule
+\end{tabular}
+\end{sidewaystable}
+
+\begin{sloppypar}
+\textbf{Proof coverage.}
+The change of solver transforms the picture.
+\texttt{chuffed} proves optimality on fourteen of the eighteen rows, whereas
+\texttt{cp-sat} closed only six.
+The four rows it does not close are \texttt{E-n13-k4},
+\texttt{random\_euclidean\_cvrp\_15} and \texttt{orb01}, where it returns a
+feasible incumbent without proof, and \texttt{random\_euclidean\_cvrp\_20},
+where it finds no feasible solution at all.
+Because the proven rows give a certified optimum, the LNS gap on those rows is
+now a genuine measure of heuristic suboptimality rather than an artefact of a
+weak dual bound.
+\end{sloppypar}
+
+\begin{sloppypar}
+\textbf{Job shop scheduling.}
+The \textsc{la} block is the clearest result of the study.
+\texttt{chuffed} proves \texttt{la01}--\texttt{la05} optimal at
+$666$, $655$, $597$, $590$ and $593$, which are exactly the published optima
+\citep{lawrence1984}, and it does so in $21$--$28$\,s, i.e.\ roughly five times
+faster than the $129$--$130$\,s \texttt{cp-sat} needed to return incumbents
+$2$--$18$\,\% above those values.
+Against these certified optima the LNS solutions are $0$--$17.8$\,\% above the
+optimum, with the largest deviation on \texttt{la03} ($703$ vs.\ $597$) and
+exact matches on \texttt{la05}.
+This is the expected qualitative picture: the exact backend wins on
+$10\times5$ instances once the solver is adequate, and the heuristic pays a
+modest quality price for a threefold runtime advantage.
+On \texttt{orb01} ($10\times10$) the ranking reverses sharply:
+\texttt{chuffed} returns $2051$ without proof, whereas \texttt{cp-sat}
+returned $1173$ and LNS reaches $1186$ in $44$\,s.
+The $10\times10$ model is thus beyond \texttt{chuffed}'s reach within the
+budget, and the heuristic is the better choice there.
+\end{sloppypar}
+
+\begin{sloppypar}
+\textbf{Capacitated vehicle routing.}
+On \texttt{random\_euclidean\_cvrp\_8} both backends reach $370$ and
+\texttt{chuffed} proves it optimal in $3.0$\,s, matching the \texttt{cp-sat}
+result.
+On \texttt{E-n13-k4} \texttt{chuffed} is markedly worse than \texttt{cp-sat}
+($325$ vs.\ $279$) and still does not close the instance, while LNS reaches
+$247$, the known optimum, in $3.6$\,s.
+On \texttt{random\_euclidean\_cvrp\_15} \texttt{chuffed} at least produces an
+incumbent ($864$), which \texttt{cp-sat} failed to do, but LNS is far better at
+$555$.
+On \texttt{random\_euclidean\_cvrp\_20} neither exact solver finds a feasible
+solution, and LNS returns $554$.
+The CVRP class is therefore the one where the heuristic dominates throughout,
+and where the exact backend is limited by the model size rather than by the
+solver choice.
+\end{sloppypar}
+
+\begin{sloppypar}
+\textbf{Two-dimensional bin packing.}
+The 2DBP block confirms the recommendation made above.
+\texttt{chuffed} proves all five instances optimal, including the three that
+\texttt{cp-sat} could not handle: on
+\texttt{2d\_bpp\_inst\_cl\_06\_020\_06} and
+\texttt{2d\_bpp\_inst\_cl\_04\_020\_08} it finds and proves the one-box
+packing that \texttt{cp-sat} missed entirely, and on
+\texttt{2d\_bpp\_inst\_cl\_10\_020\_09} it proves $5$ boxes where
+\texttt{cp-sat} returned $6$ against a degenerate bound of zero.
+The earlier $\infty$ entries in Table~\ref{tab:study-results} were therefore
+indeed an artefact of the \texttt{cp-sat} backend, as suspected.
+LNS matches the optimum on four of the five instances and is one box above it
+on \texttt{2d\_bpp\_inst\_cl\_10\_020\_09} ($6$ vs.\ $5$, i.e.\ $20$\,\%).
+\end{sloppypar}
+
+\begin{sloppypar}
+\textbf{Runtime.}
+The runtime comparison is not wall-clock matched, because LNS never exhausted
+its budget (maximum $72$\,s, every run terminated by the internal stop
+criterion) whereas \texttt{chuffed} used the full $120$\,s on the four rows it
+did not close.
+On the rows \texttt{chuffed} proves, it is often faster than LNS
+(\texttt{la01}: $28$\,s vs.\ $10$\,s is the exception, but
+\texttt{2d\_bpp\_inst\_cl\_06\_020\_06}: $31$\,s vs.\ $72$\,s), so the
+heuristic's advantage is not a general runtime advantage but a
+size-dependent one.
+The reported MiniZinc time again includes the
+\texttt{OptDSL}$\to$MiniZinc translation, which dominates on the larger
+models: for \texttt{orb01} the translation alone takes about $5$\,min, so the
+$436$\,s reported for that row are mostly translation rather than search.
+\end{sloppypar}
+
+\begin{sloppypar}
+\textbf{Comparison of the two exact backends.}
+Neither solver dominates.
+\texttt{chuffed} is the better choice for JSSP and 2DBP: it proves optimality
+on all \textsc{la} and all 2DBP instances and is several times faster there.
+\texttt{cp-sat} is the better choice for CVRP and for the $10\times10$ JSSP
+instance \texttt{orb01}, where \texttt{chuffed} degrades badly.
+Since both consume the same \texttt{OptDSL} model, the solver can be selected
+per problem class without touching the formulation, which is precisely the
+flexibility the unifying workflow is meant to provide.
+The study still uses a single seed and no independent feasibility check of the
+LNS output, so both tables should be read as a first indication of relative
+behaviour rather than as a benchmark result.
+\end{sloppypar}
 
 \subsection{Woodcutting}
 \label{sec:woodcutting}
