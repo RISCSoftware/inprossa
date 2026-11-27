@@ -1,5 +1,5 @@
 #!/usr/bin/env pwsh
-# Builds wp6/dissemination/InProSSA_Dissemination_Plan.pdf from the Markdown sources.
+# Builds wp6/dissemination/Results_6.3-6.4-6.5_InProSSA_Dissemination_Plan.pdf from the Markdown sources.
 # Requires: pandoc (>= 3.x) and a LaTeX engine (xelatex) on PATH.
 #
 # Usage:  pwsh wp6/dissemination/build-pdf.ps1
@@ -7,7 +7,7 @@
 $ErrorActionPreference = 'Stop'
 
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$out = Join-Path $here 'InProSSA_Dissemination_Plan.pdf'
+$out = Join-Path $here 'Results_6.3-6.4-6.5_InProSSA_Dissemination_Plan.pdf'
 $cslFile = Join-Path $here 'ieee.csl'
 
 $sources = @(
