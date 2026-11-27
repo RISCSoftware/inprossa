@@ -3,8 +3,8 @@ project: InProSSA – Industrial Problem Solving using Symbolic and Subsymbolic 
 funding: FFG, FO999923579
 work package: WP6 – Evaluation, Dissemination & Follow-up Research Direction
 document: Follow-up research strategies and exploitation
-version: 1.2
-date: 2026-10-28
+version: 1.3
+date: 2026-10-29
 ---
 
 # Follow-up research strategies and exploitation
