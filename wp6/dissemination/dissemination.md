@@ -24,7 +24,7 @@ are set out in [follow_up.md](follow_up.md).
 
 | Category | Contribution | Venue / channel | Date | Status |
 |:-----------|:------------------------------------------------------------|:---------------------------|:-------------|:------------|
-| Scientific | *A DSL for Specifying a Class of Industrial Optimisation Problems* (del Río et al.) [1] | RISC Report 25-12 (deliverable D3.1) | Dec 2025 | published |
+| Scientific | *A DSL for Specifying a Class of Industrial Optimisation Problems* (del Río et al.) [1] | RISC Report 25-12 | Dec 2025 | published |
 | Scientific | *An Intermediate Representation Format for Industrial Optimization Problems* (del Río et al.) [2] | RISC Report 26-04 | Apr 2026 | published |
 | Open source | OptDSL (translator software release) [3] | Zenodo | 2026 | published |
 | Scientific | *Autoformulation of optimization problems with trees of thoughts for LLMs* (Blaimschein) [6] | Master's thesis, JKU Linz | 2026 | published |
